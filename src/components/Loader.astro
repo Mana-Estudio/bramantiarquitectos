@@ -1,0 +1,62 @@
+---
+// Loader de marca: CSS puro, sin JS que lo bloquee.
+// - Solo en la primera visita de la sesión: el script en línea del <head> (Base.astro) pone data-loader="activo"
+//   y lo recuerda en sessionStorage. Su hash está en la CSP de public/_headers y de vercel.json: si se toca,
+//   hay que recalcularlo en los dos.
+// - Sin JS no aparece nunca (el atributo no existe) y con «reducir movimiento» tampoco.
+// - Dura 1,75 s en total: se dibuja la planta de una vivienda (muros, tabiques y el arco de la puerta en bronce),
+//   entra el logotipo y la cortina sale en diagonal. La página ya cargó debajo.
+import { Image } from 'astro:assets';
+import logoBlanco from '../assets/marca/logo-blanco.png';
+import type { Idioma } from '../lib/sitio';
+
+interface Props { idioma: Idioma }
+const { idioma } = Astro.props;
+const alto = Math.round((200 * logoBlanco.height) / logoBlanco.width);
+---
+<div class="loader" aria-hidden="true">
+  <div class="loader-centro">
+    <svg class="loader-planta" viewBox="0 0 120 84" fill="none">
+      <path class="loader-trazo loader-muros" d="M6 6 H114 V78 H6 Z" pathLength="1" />
+      <path class="loader-trazo loader-tabiques" d="M62 6 V44 M6 50 H40 M62 44 H114" pathLength="1" />
+      <path class="loader-trazo loader-puerta" d="M40 50 A22 22 0 0 1 62 72 M40 50 V72" pathLength="1" />
+      <path class="loader-trazo loader-ventanas" d="M80 6 H100 M114 56 V70" pathLength="1" />
+    </svg>
+    <Image src={logoBlanco} alt="" width={200} height={alto} densities={[1, 2]} loading="eager" class="loader-logo" />
+    <span class="loader-texto">{idioma === 'es' ? 'Arquitectura y reformas · Madrid' : 'Architecture and renovation · Madrid'}</span>
+  </div>
+</div>
+
+<style is:global>
+  .loader { display: none; }
+  html[data-loader='activo'] .loader {
+    position: fixed; inset: 0; z-index: 90; display: grid; place-items: center;
+    background: var(--tinta); color: var(--piedra);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+    animation: loader-diagonal 700ms cubic-bezier(0.76, 0, 0.24, 1) 1050ms forwards;
+  }
+  html[data-loader='activo'] { overflow: hidden; }
+  .loader-centro { display: grid; justify-items: center; gap: 18px; text-align: center; animation: loader-centro-sale 380ms var(--curva) 950ms forwards; }
+  .loader-planta { width: 132px; height: auto; }
+  .loader-trazo { stroke: var(--piedra); stroke-dasharray: 1; stroke-dashoffset: 1; animation: loader-trazo 520ms cubic-bezier(0.65, 0, 0.35, 1) forwards; }
+  .loader-muros { stroke-width: 3; animation-delay: 60ms; }
+  .loader-tabiques { stroke-width: 1.6; animation-delay: 300ms; animation-duration: 420ms; }
+  .loader-puerta { stroke: var(--bronce); stroke-width: 1.4; animation-delay: 520ms; animation-duration: 380ms; }
+  .loader-ventanas { stroke: var(--lino); stroke-width: 5; animation-delay: 600ms; animation-duration: 300ms; }
+  .loader-logo { width: 200px; height: auto; animation: loader-entra 600ms var(--curva) 250ms both; }
+  .loader-texto { font-family: var(--texto); font-size: 0.72rem; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: var(--lino); animation: loader-entra 600ms var(--curva) 350ms both; }
+  @keyframes loader-trazo { to { stroke-dashoffset: 0; } }
+  @keyframes loader-entra { from { opacity: 0; transform: translateY(12px); } }
+  @keyframes loader-centro-sale { to { opacity: 0; transform: translateY(-20px); } }
+  @keyframes loader-diagonal { 50% { clip-path: polygon(62% 0, 100% 0, 100% 100%, 38% 100%); } to { clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%); visibility: hidden; } }
+  @media (prefers-reduced-motion: reduce) { html[data-loader='activo'] .loader { display: none; } html[data-loader='activo'] { overflow: auto; } }
+
+  /* Con el loader en pantalla, la entrada del hero (HeroCarrusel) espera a que salga */
+  @media (prefers-reduced-motion: no-preference) {
+    html[data-loader='activo'] .hero-texto > * { animation-delay: 1.15s; }
+    html[data-loader='activo'] .hero-texto > :nth-child(2) { animation-delay: 1.27s; }
+    html[data-loader='activo'] .hero-texto > :nth-child(3) { animation-delay: 1.41s; }
+    html[data-loader='activo'] .hero-texto > :nth-child(4) { animation-delay: 1.53s; }
+    html[data-loader='activo'] .hero-controles { animation-delay: 1.67s; }
+  }
+</style>

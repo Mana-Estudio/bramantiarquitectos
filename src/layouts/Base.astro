@@ -5,6 +5,7 @@ import type { ImageMetadata } from 'astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import BarraMovil from '../components/BarraMovil.astro';
+import Loader from '../components/Loader.astro';
 import { UI } from '../lib/i18n';
 import { SITIO, TEXTO_WHATSAPP, type Idioma } from '../lib/sitio';
 import { parDe } from '../lib/rutas.mjs';
@@ -107,8 +108,10 @@ const analytics = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN;
 
     {datosEstructurados.map((d) => <script type="application/ld+json" is:inline set:html={JSON.stringify(d)} />)}
     <slot name="head" />
+    <script is:inline>(function(){var d=document.documentElement;try{if(sessionStorage.getItem('bramanti-loader')||matchMedia('(prefers-reduced-motion: reduce)').matches){d.dataset.loader='visto'}else{d.dataset.loader='activo';sessionStorage.setItem('bramanti-loader','1');setTimeout(function(){d.dataset.loader='visto'},1800)}}catch(e){}})()</script>
   </head>
   <body>
+    <Loader idioma={idioma} />
     <a class="saltar" href="#contenido">{t.saltar}</a>
     <Header idioma={idioma} alternativa={alternativa} whatsappTexto={whatsappTexto} sobreHero={sobreHero} />
     <main id="contenido" tabindex="-1">
